@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рабочее пространство — Тина Кешишян</title>
+<style>
+:root{
+ --bg:#eeece4;--paper:#f7f5ee;--ink:#293b43;
+ --muted:#85877d;--line:#d3d0c4;
+ --red:#9c554d;--green:#71816d;--blue:#627c89;
+ --yellow:#d7c18d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:Georgia,serif}
+button,input,textarea{font:inherit}
+header{padding:18px 4vw;border-bottom:1px solid var(--line);
+ display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font:11px monospace;letter-spacing:2px}
+.profile{font:12px monospace;text-align:right;line-height:1.7}
+.profile b{color:var(--red)}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:90vh}
+aside{padding:25px 16px;border-right:1px solid var(--line)}
+.side-label{font:10px monospace;color:var(--muted);
+ letter-spacing:1px;margin:12px 8px}
+nav button{display:block;width:100%;text-align:left;
+ border:0;background:transparent;color:var(--ink);
+ padding:12px 10px;margin:3px 0;cursor:pointer;font-size:14px}
+nav button:hover,nav button.active{background:#dedfd6}
+nav button.active{border-left:3px solid var(--red)}
+.dev-button{margin-top:30px;border:1px solid var(--blue);
+ color:var(--blue);background:transparent;padding:12px;
+ width:100%;cursor:pointer;font:11px monospace}
+.dev-button.on{background:var(--blue);color:white}
+main{padding:32px 4vw;max-width:1300px;width:100%}
+.page{display:none}.page.active{display:block}
+.eyebrow{font:10px monospace;letter-spacing:2px;color:var(--red)}
+h1{font-size:clamp(32px,5vw,51px);font-weight:normal;
+ margin:12px 0}
+h2{font-size:26px;font-weight:normal}
+h3{font-size:19px;font-weight:normal;margin:5px 0 12px}
+p{line-height:1.6}
+.muted{color:var(--muted);font-size:13px}
+.welcome{display:flex;justify-content:space-between;align-items:end;
+ flex-wrap:wrap;gap:15px;margin-bottom:30px}
+.personal{font:11px monospace;color:var(--muted);line-height:1.8}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);
+ padding:22px;margin-bottom:16px}
+.card-head{display:flex;justify-content:space-between;gap:10px;
+ align-items:center;margin-bottom:15px}
+.label{font:10px monospace;color:var(--muted);letter-spacing:1px}
+.pill{font:10px monospace;padding:5px 8px;
+ border:1px solid var(--line);white-space:nowrap}
+.goal{background:#e2e7df;border-color:#c5cec1}
+.goal h2{line-height:1.3}
+.progress{height:5px;background:#d1d2c8;margin:18px 0 8px}
+.progress span{display:block;height:100%;width:40%;background:var(--green)}
+.task{display:flex;gap:10px;padding:10px 0;
+ border-bottom:1px solid var(--line);font-size:14px}
+.task input{accent-color:var(--green)}
+.task:has(input:checked) span{text-decoration:line-through;color:var(--muted)}
+.project{border-top:1px solid var(--line);padding:14px 0}
+.project-top{display:flex;justify-content:space-between;gap:10px}
+.project button,.plain{
+ border:0;background:transparent;color:var(--red);
+ cursor:pointer;font:11px monospace;text-align:left;padding:8px 0}
+.project-detail{display:none;padding:10px 14px;
+ background:#eceae1;font-size:13px;line-height:1.6}
+.project-detail.open{display:block}
+.schedule-item{display:grid;grid-template-columns:75px 1fr;
+ gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.time{font:12px monospace;color:var(--red)}
+.forum{background:#e9e7dd;padding:12px;margin-top:12px}
+.forum textarea,.form-input{
+ width:100%;background:var(--paper);border:1px solid var(--line);
+ padding:11px;color:var(--ink);font-size:13px}
+.action{background:var(--ink);color:white;border:0;
+ padding:11px 16px;cursor:pointer;font:11px monospace}
+.action:hover{background:var(--red)}
+.secondary{background:transparent;color:var(--ink);
+ border:1px solid var(--line)}
+.archive-row{padding:15px 0;border-bottom:1px solid var(--line);
+ display:flex;justify-content:space-between;gap:12px}
+.status{color:var(--green);font:10px monospace}
+.dev-panel{display:none;background:#e1e6e5;
+ border:1px solid #b8c5c6;padding:20px;margin-bottom:18px}
+.dev-panel.show{display:block}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tool{padding:15px;border:1px solid #b8c5c6;background:#edf0ec}
+.tool button{margin-top:10px}
+.room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.room{background:var(--paper);border:1px solid var(--line);
+ padding:18px;min-height:125px;cursor:pointer;color:var(--ink);
+ text-align:left}
+.room:hover{background:#dfe4dd}
+.modal-bg{display:none;position:fixed;inset:0;
+ background:#1b292dcc;z-index:10;align-items:center;
+ justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:var(--paper);padding:28px;max-width:580px;
+ width:100%;max-height:85vh;overflow:auto}
+.close{float:right;border:0;background:none;font-size:24px;cursor:pointer}
+footer{padding:20px 4vw;border-top:1px solid var(--line);
+ color:var(--muted);font:10px monospace}
+@media(max-width:750px){
+ .layout{grid-template-columns:1fr}
+ aside{border-right:0;border-bottom:1px solid var(--line);padding:10px}
+ nav{display:flex;overflow-x:auto}
+ nav button{min-width:max-content;width:auto}
+ .side-label,.dev-button{margin-top:10px}
+ .grid{grid-template-columns:1fr}
+ .tools{grid-template-columns:1fr}
+ .room-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <div class="brand">ИССЛЕДОВАТЕЛЬСКИЙ ЦЕНТР / МАСТЕРСКИЕ</div>
+  <div class="muted">Персональная рабочая среда</div>
+ </div>
+ <div class="profile">
+  ВЫ АВТОРИЗОВАНЫ КАК<br>
+  <b>ТИНА КЕШИШЯН</b><br>
+  ORGANIZER / НАУЧНЫЙ ТРУД
+ </div>
+</header>
+
+<div class="layout">
+<aside>
+ <div class="side-label">МОЁ РАБОЧЕЕ ПРОСТРАНСТВО</div>
+ <nav>
+  <button class="active" onclick="page('home',this)">01 / Рабочий стол</button>
+  <button onclick="page('projects',this)">02 / Мои проекты</button>
+  <button onclick="page('schedule',this)">03 / Расписание-форум</button>
+  <button onclick="page('instructions',this)">04 / Инструкции</button>
+  <button onclick="page('archive',this)">05 / Документы и архив</button>
+  <button onclick="page('map',this)">06 / Пространства</button>
+ </nav>
+ <button class="dev-button" id="devBtn" onclick="toggleDev()">
+  ↗ ПЕРЕЙТИ В РАЗРАБОТЧЕСКИЙ РЕЖИМ
+ </button>
+ <p class="muted" style="padding:8px;font-size:11px">
+  Пространство настроено под вашу роль и должность. Состав и содержание могут изменяться.
+ </p>
+</aside>
+
+<main>
+
+<!-- РАБОЧИЙ СТОЛ -->
+<section class="page active" id="home">
+ <div class="welcome">
+  <div>
+   <div class="eyebrow">ЛИЧНОЕ РАБОЧЕЕ ПРОСТРАНСТВО</div>
+   <h1>Доброе утро, Тина.</h1>
+   <p class="muted">Организатор научного труда · Ваши задачи, проекты и договорённости.</p>
+  </div>
+  <div class="personal">
+   ПРОФИЛЬ: ORGANIZER-04<br>
+   РОЛЬ: КООРДИНАЦИЯ НАУЧНОГО ТРУДА<br>
+   ДОСТУП: ЛИЧНЫЙ / ПРОЕКТНЫЙ / КОЛЛЕКТИВНЫЙ
+  </div>
+ </div>
+
+ <div class="card goal">
+  <div class="card-head">
+   <span class="label">ГЛАВНАЯ ЦЕЛЬ НЕДЕЛИ</span>
+   <span class="pill">В РАБОТЕ</span>
+  </div>
+  <h2>Выпустить атлас исследований и упаковать промежуточные итоги.</h2>
+  <p>Собрать результаты текущих проектов, согласовать структуру материалов и подготовить их к передаче другим участникам мастерской.</p>
+  <div class="progress"><span id="progressBar"></span></div>
+  <div class="card-head">
+   <span class="muted" id="progressText">Выполнено 2 из 5 задач</span>
+   <span class="label">ОБЩИЙ ПРОГРЕСС</span>
+  </div>
+  <div id="goalTasks">
+   <label class="task"><input type="checkbox" checked onchange="updateProgress()"><span>Собрать материалы исследований</span></label>
+   <label class="task"><input type="checkbox" checked onchange="updateProgress()"><span>Согласовать структуру атласа</span></label>
+   <label class="task"><input type="checkbox" onchange="updateProgress()"><span>Получить комментарии участников</span></label>
+   <label class="task"><input type="checkbox" onchange="updateProgress()"><span>Упаковать промежуточные результаты</span></label>
+   <label class="task"><input type="checkbox" onchange="updateProgress()"><span>Опубликовать общую версию</span></label>
+  </div>
+ </div>
+
+ <div class="grid">
+  <div>
+   <div class="card">
+    <div class="card-head">
+     <span class="label">ТЕКУЩИЕ ПРОЕКТЫ</span>
+     <button class="plain" onclick="page('projects',document.querySelectorAll('nav button')[1])">ВСЕ ПРОЕКТЫ ↗</button>
+    </div>
+    <div class="project">
+     <div class="project-top"><b>Атлас исследований</b><span class="pill">АКТИВЕН</span></div>
+     <p class="muted">Упаковка исследовательских результатов.</p>
+     <button onclick="openProject('atlas')">Открыть проект ↗</button>
+    </div>
+    <div class="project">
+     <div class="project-top"><b>Архив мастерской</b><span class="pill">АКТИВЕН</span></div>
+     <p class="muted">Система хранения и передачи знания.</p>
+     <button onclick="openProject('archive')">Открыть проект ↗</button>
+    </div>
+    <div class="project">
+     <div class="project-top"><b>Инструменты исследования</b><span class="pill">РАЗРАБОТКА</span></div>
+     <p class="muted">Общие цифровые инструменты и инструкции.</p>
+     <button onclick="openProject('tools')">Открыть проект ↗</button>
+    </div>
+   </div>
+   <div class="card">
+    <div class="card-head"><span class="label">БЛИЖАЙШЕЕ СОБЫТИЕ</span></div>
+    <div class="eyebrow">10:00 / ОБЩЕЕ СОБРАНИЕ</div>
+    <h3>Открытый разбор рабочих ситуаций</h3>
+    <p class="muted">Обсуждение текущих задач, проблем и неожиданных обстоятельств. Участие открыто для всех.</p>
+    <button class="action" onclick="page('schedule',document.querySelectorAll('nav button')[2])">Перейти к расписанию</button>
+   </div>
+  </div>
+  <div>
+   <div class="card">
+    <div class="card-head"><span class="label">МОЯ РОЛЬ</span><span class="pill">АКТИВНА</span></div>
+    <h3>Организатор научного труда</h3>
+    <p class="muted">Вы отвечаете за то, чтобы люди, знания, проекты и технологии могли работать вместе.</p>
+    <p><span class="tag">КООРДИНАЦИЯ</span><span class="tag">ДОКУМЕНТИРОВАНИЕ</span><span class="tag">ПЕРЕДАЧА ЗНАНИЯ</span></p>
+    <button class="plain" onclick="page('instructions',document.querySelectorAll('nav button')[3])">Посмотреть обязанности ↗</button>
+   </div>
+   <div class="card">
+    <div class="card-head"><span class="label">АВТОМАТИЧЕСКАЯ СВЕРКА</span></div>
+    <h3>Документы требуют внимания</h3>
+    <p class="muted">2 проекта имеют незаполненные поля документации. Система предлагает проверить промежуточные результаты.</p>
+    <span class="status">● ТРЕБУЕТСЯ ПРОВЕРКА ЧЕЛОВЕКОМ</span>
+    <button class="plain" onclick="page('archive',document.querySelectorAll('nav button')[4])">Открыть очередь документов ↗</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ПРОЕКТЫ -->
+<section class="page" id="projects">
+ <div class="eyebrow">ПРОЕКТНАЯ ДЕЯТЕЛЬНОСТЬ</div>
+ <h1>Мои проекты.</h1>
+ <p class="muted">Ваши проекты связаны с должностными задачами. Результаты каждого проекта становятся частью общего знания мастерской.</p>
+ <div class="card" id="projectList">
+  <div class="project">
+   <h3>01 / Атлас исследований</h3>
+   <p class="muted">Цель: собрать и представить промежуточные результаты исследовательских групп.</p>
+   <button onclick="openProject('atlas')">Перейти к проекту ↗</button>
+  </div>
+  <div class="project">
+   <h3>02 / Архив мастерской</h3>
+   <p class="muted">Цель: организовать хранение, классификацию и передачу материалов.</p>
+   <button onclick="openProject('archive')">Перейти к проекту ↗</button>
+  </div>
+  <div class="project">
+   <h3>03 / Инструменты исследования</h3>
+   <p class="muted">Цель: создать наборы цифровых инструментов и обучающих инструкций.</p>
+   <button onclick="openProject('tools')">Перейти к проекту ↗</button>
+  </div>
+ </div>
+</section>
+
+<!-- РАСПИСАНИЕ-ФОРУМ -->
+<section class="page" id="schedule">
+ <div class="eyebrow">ОБЩИЙ РИТМ МАСТЕРСКОЙ</div>
+ <h1>Расписание-форум.</h1>
+ <p class="muted">Расписание — не только перечень встреч, но и пространство для вопросов, обсуждений и совместного планирования.</p>
+ <div class="card">
+  <div class="card-head"><span class="label">ЕЖЕДНЕВНАЯ ПРОГРАММА</span><span class="pill">ОТКРЫТО ДЛЯ УЧАСТНИКОВ</span></div>
+  <div class="schedule-item"><div class="time">09:00</div><div><h3>Сверка с мастерской</h3><p class="muted">Планы, сообщения, задачи, новые запросы.</p></div></div>
+  <div class="schedule-item"><div class="time">10:00</div><div><h3>Общий разбор</h3><p class="muted">Открытое обсуждение проблем, курьёзов, вопросов и решений.</p></div></div>
+  <div class="schedule-item"><div class="time">11:30</div><div><h3>Проектные консультации</h3><p class="muted">Встречи с участниками, партнёрами и внешними экспертами.</p></div></div>
+  <div class="schedule-item"><div class="time">14:00</div><div><h3>Обучение и исследование</h3><p class="muted">Peer learning, обмен инструментами и индивидуальная исследовательская работа.</p></div></div>
+  <div class="schedule-item"><div class="time">16:00</div><div><h3>Документирование</h3><p class="muted">Упаковка результатов, работа с архивом и подготовка публикаций.</p></div></div>
+  <div class="schedule-item"><div class="time">17:00</div><div><h3>Рефлексия и будущее</h3><p class="muted">Что изменилось? Что нужно пересмотреть? Какие сценарии будущего возникли?</p></div></div>
+ </div>
+ <div class="card">
+  <div class="card-head"><span class="label">ФОРУМ / ПРЕДЛОЖИТЬ ОБСУЖДЕНИЕ</span></div>
+  <p class="muted">Любой участник может предложить вопрос для общего собрания.</p>
+  <textarea class="form-input" id="forumInput" rows="3" placeholder="Напишите вопрос, тему или проблему..."></textarea>
+  <p><button class="action" onclick="addForum()">Добавить в повестку ↗</button></p>
+  <div id="forumPosts">
+   <div class="forum"><span class="label">ОТ УЧАСТНИКА / ИССЛЕДОВАНИЕ</span><p>Как передавать промежуточные результаты между мастерскими?</p></div>
+   <div class="forum"><span class="label">ОТ УЧАСТНИКА / ТЕХНОЛОГИИ</span><p>Нужно ли сохранять старые инструменты, если появились новые?</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ИНСТРУКЦИИ -->
+<section class="page" id="instructions">
+ <div class="eyebrow">ДОЛЖНОСТНАЯ ИНСТРУКЦИЯ / ORGANIZER-04</div>
+ <h1>Инструкции.</h1>
+ <p class="muted">Инструкция задаёт полномочия и ориентиры. Конкретные действия связаны с текущими проектами.</p>
+ <div class="card">
+  <div class="project"><h3>01 / Координация людей и проектов</h3>
+   <p>Соединять участников, компетенции и ресурсы, помогать формировать общие задачи.</p>
+   <button onclick="openInstruction('coord')">Открыть порядок действий ↗</button>
+  </div>
+  <div class="project"><h3>02 / Передача и упаковка знания</h3>
+   <p>Обеспечивать оформление результатов и возможность продолжения работы другими людьми.</p>
+   <button onclick="openInstruction('transfer')">Открыть порядок действий ↗</button>
+  </div>
+  <div class="project"><h3>03 / Документирование и архивирование</h3>
+   <p>Поддерживать общую систему документов, метаданных и истории решений.</p>
+   <button onclick="openInstruction('docs')">Открыть порядок действий ↗</button>
+  </div>
+  <div class="project"><h3>04 / Организация открытых обсуждений</h3>
+   <p>Создавать условия для коллективного решения проблем.</p>
+   <button onclick="openInstruction('meet')">Открыть порядок действий ↗</button>
+  </div>
+  <div class="project"><h3>05 / Развитие инструментов</h3>
+   <p>Проверять применимость технологий, участвовать в их ремонте и проектировании.</p>
+   <button onclick="openInstruction('dev')">Открыть порядок действий ↗</button>
+  </div>
+ </div>
+ <div class="card">
+  <span class="label">СВЯЗЬ ИНСТРУКЦИЙ С ПРОЕКТАМИ</span>
+  <p class="muted">Каждая обязанность имеет рабочие проекты, в которых она реализуется. Перейти к ним можно из соответствующих карточек инструкции.</p>
+  <button class="action" onclick="page('projects',document.querySelectorAll('nav button')[1])">Все проекты ↗</button>
+ </div>
+</section>
+
+<!-- АРХИВ -->
+<section class="page" id="archive">
+ <div class="eyebrow">СИСТЕМА КОЛЛЕКТИВНОЙ ПАМЯТИ</div>
+ <h1>Документы и архив.</h1>
+ <p class="muted">Документирование происходит по ходу работы. Система собирает рабочие следы, предлагает классификацию и готовит материалы к архивированию. Сотрудник проверяет и утверждает результат.</p>
+ <div class="grid">
+  <div class="card">
+   <div class="card-head"><span class="label">АВТОМАТИЧЕСКАЯ ОБРАБОТКА</span><span class="status">● АКТИВНА</span></div>
+   <h3>Очередь документирования</h3>
+   <div class="archive-row"><span>Протоколы общих собраний</span><span class="pill">3 новых</span></div>
+   <div class="archive-row"><span>Материалы исследований</span><span class="pill">5 файлов</span></div>
+   <div class="archive-row"><span>Проектные решения</span><span class="pill">2 записи</span></div>
+   <div class="archive-row"><span>Инструкции к инструментам</span><span class="pill">1 обновление</span></div>
+   <p class="muted">Система предлагает извлекать задачи, решения, участников и связи с проектами из документов и протоколов.</p>
+   <button class="action" onclick="processDocs()">Запустить обработку ↗</button>
+   <p id="processResult" class="muted"></p>
+  </div>
+  <div class="card">
+   <div class="card-head"><span class="label">СТРУКТУРА АРХИВА</span></div>
+   <div class="archive-row"><span>Исследования</span><span>R / 01</span></div>
+   <div class="archive-row"><span>Проектная документация</span><span>P / 02</span></div>
+   <div class="archive-row"><span>Протоколы решений</span><span>D / 03</span></div>
+   <div class="archive-row"><span>Инструменты и методы</span><span>T / 04</span></div>
+   <div class="archive-row"><span>Сценарии будущего</span><span>F / 05</span></div>
+  </div>
+ </div>
+ <div class="card">
+  <span class="label">СОЗДАТЬ ДОКУМЕНТ</span>
+  <h3>Новая запись в архиве</h3>
+  <input class="form-input" id="docTitle" placeholder="Название документа">
+  <p><select class="form-input" id="docType">
+   <option>Протокол решения</option><option>Исследовательский материал</option>
+   <option>Инструкция</option><option>Проектная документация</option>
+   <option>Сценарий будущего</option>
+  </select></p>
+  <textarea class="form-input" id="docBody" rows="3" placeholder="Содержание, договорённости, ссылки..."></textarea>
+  <p><button class="action" onclick="saveDoc()">Сохранить в архив ↗</button></p>
+  <div id="savedDocs"></div>
+ </div>
+</section>
+
+<!-- ПРОСТРАНСТВА -->
+<section class="page" id="map">
+ <div class="eyebrow">РАБОЧАЯ ИНФРАСТРУКТУРА</div>
+ <h1>Пространства.</h1>
+ <p class="muted">Выберите пространство мастерской, чтобы перейти к связанным с ним задачам.</p>
+ <div class="room-grid">
+  <button class="room" onclick="roomInfo('Исследовательская лаборатория','Работа с вопросами, гипотезами, данными и исследовательскими методами.')">R—01<br><h3>Исследование</h3><small>Вопросы и знания</small></button>
+  <button class="room" onclick="roomInfo('Цех технологий','Ремонт, разработка, тестирование и адаптация инструментов.')">T—02<br><h3>Цех технологий</h3><small>Ремонт и разработка</small></button>
+  <button class="room" onclick="roomInfo('Пространство обучения','Peer learning, обмен компетенциями и инициация новых участников.')">L—03<br><h3>Обучение</h3><small>Передача опыта</small></button>
+  <button class="room" onclick="roomInfo('Коллективный архив','Хранение, классификация и передача исследовательских результатов.')">A—04<br><h3>Архив</h3><small>Документы и память</small></button>
+  <button class="room" onclick="roomInfo('Публичная площадка','Консультации, встречи, внешние запросы и публичные события.')">P—05<br><h3>Публичная площадка</h3><small>Диалог и события</small></button>
+  <button class="room" onclick="roomInfo('Центр координации','Общие цели, распределение задач и коллективные решения.')">C—06<br><h3>Координация</h3><small>Люди и проекты</small></button>
+ </div>
+</section>
+
+<!-- РАЗРАБОТЧЕСКИЙ РЕЖИМ -->
+<div class="dev-panel" id="devPanel">
+ <div class="eyebrow">DEVELOPMENT MODE / РАЗРАБОТКА</div>
+ <h2>Вы перешли в разработческий режим.</h2>
+ <p>Теперь вы не только пользуетесь инструментами мастерской, но и можете проектировать, тестировать и изменять их.</p>
+ <div class="tools">
+  <div class="tool"><b>01 / Конструктор инструментов</b><p class="muted">Создание новых исследовательских инструментов.</p><button class="action secondary" onclick="devAction('Конструктор инструментов')">Открыть ↗</button></div>
+  <div class="tool"><b>02 / Тестовая среда</b><p class="muted">Проверка прототипов и новых решений.</p><button class="action secondary" onclick="devAction('Тестовая среда')">Открыть ↗</button></div>
+  <div class="tool"><b>03 / Редактор инструкций</b><p class="muted">Изменение правил и документации.</p><button class="action secondary" onclick="devAction('Редактор инструкций')">Открыть ↗</button></div>
+ </div>
+ <p class="muted">Все изменения должны проходить проверку, обсуждение и документирование.</p>
+</div>
+
+</main>
+</div>
+
+<footer>
+ ЛИЧНОЕ РАБОЧЕЕ ПРОСТРАНСТВО · ОРГАНИЗАТОР НАУЧНОГО ТРУДА
+ <br><br>ЧАСТЬ ИНФРАСТРУКТУРЫ МАСТЕРСКОЙ · ДОКУМЕНТЫ СОЗДАЮТСЯ КОЛЛЕКТИВНО
+</footer>
+
+<div class="modal-bg" id="modal">
+ <div class="modal"><button class="close" onclick="closeModal()">×</button><div id="modalBody"></div></div>
+</div>
+
+<script>
+function page(id,btn){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function modal(html){
+ document.getElementById('modalBody').innerHTML=html;
+ document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+document.getElementById('modal').addEventListener('click',e=>{
+ if(e.target.id==='modal')closeModal();
+});
+function updateProgress(){
+ let checks=[...document.querySelectorAll('#goalTasks input')];
+ let n=checks.filter(x=>x.checked).length;
+ document.getElementById('progressBar').style.width=(n/checks.length*100)+'%';
+ document.getElementById('progressText').textContent='Выполнено '+n+' из '+checks.length+' задач';
+}
+const projects={
+ atlas:['Атлас исследований','Сбор, описание и упаковка промежуточных результатов исследований.',
+ ['Собрать материалы исследовательских групп','Согласовать структуру','Подготовить визуальную систему','Опубликовать итоговую версию']],
+ archive:['Архив мастерской','Развитие системы коллективной памяти и машиночитаемой документации.',
+ ['Разработать классификацию','Настроить метаданные','Собрать документы','Согласовать правила хранения']],
+ tools:['Инструменты исследования','Разработка, адаптация и передача исследовательских инструментов.',
+ ['Собрать потребности участников','Разработать прототип','Протестировать','Создать инструкцию']]
+};
+function openProject(id){
+ let p=projects[id];
+ modal('<div class="eyebrow">ПРОЕКТ / '+id.toUpperCase()+'</div><h2>'+p[0]+'</h2><p>'+p[1]+'</p><h3>Связанные задачи</h3><ol>'+p[2].map(x=>'<li>'+x+'</li>').join('')+'</ol><p class="muted">Ответственная: Тина Кешишян · Организатор научного труда</p><button class="action" onclick="closeModal()">Вернуться к работе</button>');
+}
+const instructions={
+ coord:['Координация','Выявить участников и их компетенции. Сопоставить интересы, организовать встречу, зафиксировать распределение задач.','Связанные проекты: Атлас исследований; Инструменты исследования.'],
+ transfer:['Передача знания','Собрать результаты, оформить методику, проверить воспроизводимость и передать материалы следующей группе.','Связанные проекты: Атлас исследований; Архив мастерской.'],
+ docs:['Документирование','Собрать протоколы и рабочие материалы, извлечь решения и задачи, предложить классификацию, проверить метаданные и отправить на утверждение.','Связанные проекты: Архив мастерской.'],
+ meet:['Открытые обсуждения','Сформировать повестку, пригласить участников, модерировать обсуждение и зафиксировать решения.','Связанные проекты: Атлас исследований; Архив мастерской.'],
+ dev:['Развитие инструментов','Выявить потребность, создать или адаптировать инструмент, провести тестирование, получить обратную связь и оформить инструкцию.','Связанные проекты: Инструменты исследования.']
+};
+function openInstruction(id){
+ let x=instructions[id];
+ modal('<div class="eyebrow">ДОЛЖНОСТНАЯ ИНСТРУКЦИЯ</div><h2>'+x[0]+'</h2><p>'+x[1]+'</p><p class="muted">'+x[2]+'</p><p>Полномочия: самостоятельная организация рабочих действий в рамках согласованных целей. Изменение общих правил требует коллективного согласования.</p>');
+}
+function roomInfo(title,desc){modal('<div class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div><h2>'+title+'</h2><p>'+desc+'</p><p>Здесь взаимодействуют участники мастерской, проекты и исследовательские инструменты.</p>')}
+function addForum(){
+ let input=document.getElementById('forumInput');
+ if(!input.value.trim())return;
+ let div=document.createElement('div');div.className='forum';
+ let label=document.createElement('span');label.className='label';label.textContent='НОВОЕ ПРЕДЛОЖЕНИЕ / ТИНА КЕШИШЯН';
+ let p=document.createElement('p');p.textContent=input.value;
+ div.append(label,p);
+ document.getElementById('forumPosts').prepend(div);
+ input.value='';
+}
+function processDocs(){
+ let result=document.getElementById('processResult');
+ result.textContent='Обработка завершена в демонстрационном режиме: обнаружены протоколы, задачи и проектные связи. Подготовлена очередь на проверку и утверждение сотрудником.';
+}
+function saveDoc(){
+ let title=document.getElementById('docTitle').value.trim();
+ let body=document.getElementById('docBody').value.trim();
+ let type=document.getElementById('docType').value;
+ if(!title||!body){alert('Заполните название и содержание документа');return}
+ let div=document.createElement('div');div.className='archive-row';
+ let info=document.createElement('span');
+ let strong=document.createElement('b');strong.textContent=title;
+ let small=document.createElement('small');small.textContent=' · '+type;
+ info.append(strong,small);
+ let status=document.createElement('span');status.className='status';status.textContent='СОЗДАН';
+ div.append(info,status);
+ document.getElementById('savedDocs').prepend(div);
+ document.getElementById('docTitle').value='';
+ document.getElementById('docBody').value='';
+}
+function toggleDev(){
+ let panel=document.getElementById('devPanel');
+ let btn=document.getElementById('devBtn');
+ panel.classList.toggle('show');
+ btn.classList.toggle('on');
+ btn.textContent=panel.classList.contains('show')?
+ '↙ ВЕРНУТЬСЯ В РЕЖИМ РАБОТЫ':'↗ ПЕРЕЙТИ В РАЗРАБОТЧЕСКИЙ РЕЖИМ';
+ if(panel.classList.contains('show'))panel.scrollIntoView({behavior:'smooth'});
+}
+function devAction(name){
+ modal('<div class="eyebrow">РАЗРАБОТЧЕСКИЙ РЕЖИМ</div><h2>'+name+'</h2><p>Рабочая среда для совместного проектирования и тестирования инструментов.</p><p class="muted">В демонстрационной версии модуль обозначен как будущая функция. Его можно наполнить реальными инструментами мастерской.</p>');
+}
+</script>
+</body>
+</html>
